@@ -1,0 +1,38 @@
+import React, { useEffect } from "react";
+import "./App.css";
+import Auth from "./components/Auth";
+import Layout from "./components/Layout";
+import { useDispatch, useSelector } from "react-redux";
+import Notification from "./components/Notification";
+import { sendCartDataThunk, getCartDataThunk } from "./store/cart-slice";
+
+let isFirstRender = true
+
+function App() {
+  const isLoggedIn = useSelector(state => state.auth.isLoggedIn)
+  const notification = useSelector(state => state.ui.notification)
+  const cart = useSelector(state => state.cart)
+  const dispatch = useDispatch()
+
+  useEffect(() => {
+    dispatch(getCartDataThunk())
+  }, [dispatch])
+
+  useEffect(() => {
+    if (isFirstRender) {
+      isFirstRender = false
+      return
+    }
+    dispatch(sendCartDataThunk(cart))
+  }, [dispatch, cart.itemsList])
+
+  return (
+    <div className="App">
+      {notification && <Notification type={notification.type} message={notification.message}/>}
+      {!isLoggedIn && <Auth />}
+      {isLoggedIn && <Layout />}
+    </div>
+  );
+}
+
+export default App;
